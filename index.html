@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alta de Proveedor / Cliente</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --grafito:#1c2530; --acero:#2f3f52; --acero-claro:#55677e;
+    --niebla:#eef1f5; --lienzo:#f8f9fb; --linea:#d7dce3; --cobre:#c8712f; --blanco:#fff; --ok:#2f7a4f;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--lienzo); font-family:'IBM Plex Sans',sans-serif; color:var(--grafito);}
+  header{background:var(--grafito); color:#fff; padding:36px 24px 30px; position:relative; overflow:hidden;}
+  header::after{content:""; position:absolute; right:-40px; top:-40px; width:180px; height:180px; border:1px solid rgba(255,255,255,.08); border-radius:50%;}
+  header::before{content:""; position:absolute; right:20px; top:20px; width:100px; height:100px; border:1px solid rgba(255,255,255,.08); border-radius:50%;}
+  .eyebrow{font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--cobre); font-weight:600; margin-bottom:8px;}
+  h1{font-family:'Space Grotesk',sans-serif; font-size:28px; margin:0 0 6px; letter-spacing:-.01em;}
+  header p{margin:0; color:#b7c0cd; font-size:14px; max-width:520px;}
+  main{max-width:900px; margin:0 auto; padding:28px 20px 60px;}
+  .seccion{background:var(--blanco); border:1px solid var(--linea); border-radius:10px; margin-bottom:16px; overflow:hidden;}
+  .seccion summary{list-style:none; cursor:pointer; padding:18px 20px; display:flex; align-items:center; gap:14px; font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:15px;}
+  .seccion summary::-webkit-details-marker{display:none;}
+  .num{font-family:'Space Grotesk',sans-serif; font-size:12px; font-weight:700; color:var(--acero-claro); background:var(--niebla); border-radius:6px; width:26px; height:26px; display:flex; align-items:center; justify-content:center; flex-shrink:0;}
+  .seccion[open] summary .num{background:var(--cobre); color:#fff;}
+  .seccion summary::after{content:"+"; margin-left:auto; font-size:20px; color:var(--acero-claro);}
+  .seccion[open] summary::after{content:"–";}
+  .contenido{padding:4px 20px 22px; border-top:1px solid var(--linea);}
+  .grid{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:14px;}
+  .campo{display:flex; flex-direction:column; gap:6px;}
+  .campo.full{grid-column:1/-1;}
+  label{font-size:12.5px; font-weight:500; color:var(--acero);}
+  input, select, textarea{border:1px solid var(--linea); border-radius:7px; padding:10px 12px; font-size:14px; font-family:'IBM Plex Sans',sans-serif; background:var(--lienzo); color:var(--grafito);}
+  textarea{resize:vertical; min-height:70px;}
+  input:focus, select:focus, textarea:focus{outline:2px solid var(--cobre); outline-offset:1px; background:var(--blanco);}
+  @media(max-width:640px){.grid{grid-template-columns:1fr;}}
+  .opciones{display:flex; flex-wrap:wrap; gap:10px; margin-top:6px;}
+  .opciones label{display:flex; align-items:center; gap:6px; font-size:13.5px; font-weight:400; background:var(--niebla); padding:8px 12px; border-radius:7px; cursor:pointer; color:var(--grafito);}
+  .opciones input[type="radio"], .opciones input[type="checkbox"]{width:auto; accent-color:var(--cobre);}
+  .subtitulo{font-family:'Space Grotesk',sans-serif; font-size:13px; font-weight:600; color:var(--acero); margin:18px 0 2px;}
+  .aviso{background:#fff4ea; border:1px solid #f0d5b5; color:#8a5a1f; font-size:12.5px; padding:10px 12px; border-radius:7px; margin-top:10px;}
+  .barra-envio{position:sticky; bottom:0; background:var(--lienzo); padding:16px 0 4px;}
+  button{width:100%; background:var(--grafito); color:#fff; border:none; padding:15px; border-radius:8px; font-size:15px; font-weight:600; font-family:'Space Grotesk',sans-serif; cursor:pointer;}
+  button:hover{background:var(--acero);}
+  .mensaje{max-width:900px; margin:20px auto; padding:14px 18px; border-radius:8px; font-size:14px;}
+  .mensaje.ok{background:#e7f4ec; color:var(--ok); border:1px solid #bfe3cb;}
+  .mensaje.error{background:#fbe9e7; color:#b3391f; border:1px solid #f3c6bd;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">Alta de proveedor / cliente</div>
+  <h1>Registro de datos</h1>
+  <p>Llena tus datos generales, legales, bancarios y comerciales. La información se guarda directo en nuestro sistema.</p>
+</header>
+
+<main>
+
+<div id="mensaje-ok" class="mensaje ok" style="display:none;">Registro guardado correctamente. Gracias.</div>
+<div id="mensaje-error" class="mensaje error" style="display:none;">Faltan campos obligatorios o hubo un problema. Intenta de nuevo.</div>
+
+<form action="guardar.php" method="POST" enctype="multipart/form-data">
+
+  <!-- TIPO DE REGISTRO -->
+  <details class="seccion" open>
+    <summary><span class="num">1</span> Tipo de registro</summary>
+    <div class="contenido">
+      <label class="subtitulo">Tipo</label>
+      <div class="opciones">
+        <label><input type="radio" name="tipo_registro" value="Proveedor de Bienes" required> Proveedor de Bienes</label>
+        <label><input type="radio" name="tipo_registro" value="Proveedor de Servicios"> Proveedor de Servicios</label>
+        <label><input type="radio" name="tipo_registro" value="Cliente"> Cliente</label>
+        <label><input type="radio" name="tipo_registro" value="Proveedor / Cliente"> Proveedor / Cliente</label>
+      </div>
+      <label class="subtitulo">Régimen fiscal</label>
+      <div class="opciones">
+        <label><input type="radio" name="regimen_fiscal" value="Persona Moral" required> Persona Moral</label>
+        <label><input type="radio" name="regimen_fiscal" value="Persona Física con Actividad Empresarial"> Persona Física con Actividad Empresarial</label>
+        <label><input type="radio" name="regimen_fiscal" value="Persona Física"> Persona Física</label>
+      </div>
+    </div>
+  </details>
+
+  <!-- 1. INFORMACION GENERAL -->
+  <details class="seccion" open>
+    <summary><span class="num">2</span> Información general de la empresa</summary>
+    <div class="contenido">
+      <div class="grid">
+        <div class="campo full"><label>Razón social / Nombre completo</label><input type="text" name="razon_social" required></div>
+        <div class="campo"><label>Nombre comercial</label><input type="text" name="nombre_comercial"></div>
+        <div class="campo"><label>RFC</label><input type="text" name="rfc" required></div>
+        <div class="campo"><label>CURP (persona física)</label><input type="text" name="curp"></div>
+        <div class="campo full"><label>Domicilio fiscal (calle y número)</label><input type="text" name="domicilio_fiscal"></div>
+        <div class="campo"><label>Colonia</label><input type="text" name="colonia"></div>
+        <div class="campo"><label>Municipio / Delegación</label><input type="text" name="municipio"></div>
+        <div class="campo"><label>Ciudad / Estado</label><input type="text" name="ciudad_estado"></div>
+        <div class="campo"><label>Código postal</label><input type="text" name="codigo_postal"></div>
+        <div class="campo"><label>País</label><input type="text" name="pais" value="México"></div>
+        <div class="campo"><label>Giro / Actividad principal</label><input type="text" name="giro_actividad"></div>
+        <div class="campo"><label>Teléfono principal</label><input type="tel" name="telefono_principal"></div>
+        <div class="campo"><label>Teléfono alternativo</label><input type="tel" name="telefono_alterno"></div>
+        <div class="campo"><label>Correo electrónico corporativo</label><input type="email" name="correo_corporativo" required></div>
+        <div class="campo"><label>Sitio web</label><input type="text" name="sitio_web"></div>
+        <div class="campo"><label>Fecha de constitución</label><input type="date" name="fecha_constitucion"></div>
+        <div class="campo"><label>Número de escritura pública</label><input type="text" name="numero_escritura"></div>
+        <div class="campo full"><label>Registro ante IMSS / INFONAVIT</label><input type="text" name="registro_imss"></div>
+      </div>
+    </div>
+  </details>
+
+  <!-- 2. REPRESENTANTE LEGAL -->
+  <details class="seccion">
+    <summary><span class="num">3</span> Representante legal / apoderado</summary>
+    <div class="contenido">
+      <div class="grid">
+        <div class="campo"><label>Nombre completo</label><input type="text" name="rep_nombre"></div>
+        <div class="campo"><label>Cargo / puesto</label><input type="text" name="rep_cargo"></div>
+        <div class="campo"><label>CURP</label><input type="text" name="rep_curp"></div>
+        <div class="campo"><label>RFC</label><input type="text" name="rep_rfc"></div>
+        <div class="campo"><label>Teléfono directo</label><input type="tel" name="rep_telefono"></div>
+        <div class="campo"><label>Correo electrónico</label><input type="email" name="rep_correo"></div>
+        <div class="campo"><label>Número de escritura de poder notarial</label><input type="text" name="rep_escritura_poder"></div>
+        <div class="campo"><label>Número de notaría</label><input type="text" name="rep_notaria"></div>
+        <div class="campo"><label>Fecha del poder</label><input type="date" name="rep_fecha_poder"></div>
+      </div>
+    </div>
+  </details>
+
+  <!-- 3. EJECUTIVO / VENDEDOR -->
+  <details class="seccion">
+    <summary><span class="num">4</span> Contacto — Ejecutivo / vendedor</summary>
+    <div class="contenido">
+      <div class="grid">
+        <div class="campo"><label>Nombre del ejecutivo de ventas</label><input type="text" name="ejecutivo_nombre"></div>
+        <div class="campo"><label>Cargo</label><input type="text" name="ejecutivo_cargo"></div>
+        <div class="campo"><label>Teléfono directo</label><input type="tel" name="ejecutivo_telefono"></div>
+        <div class="campo"><label>Extensión</label><input type="text" name="ejecutivo_extension"></div>
+        <div class="campo"><label>Teléfono celular</label><input type="tel" name="ejecutivo_celular"></div>
+        <div class="campo"><label>Correo electrónico</label><input type="email" name="ejecutivo_correo"></div>
+        <div class="campo"><label>Horario de atención</label><input type="text" name="ejecutivo_horario"></div>
+        <div class="campo"><label>Zona / región</label><input type="text" name="ejecutivo_zona"></div>
+      </div>
+    </div>
+  </details>
+
+  <!-- 4. CUENTAS POR PAGAR -->
+  <details class="seccion">
+    <summary><span class="num">5</span> Cuentas por pagar — datos de contacto</summary>
+    <div class="contenido">
+      <div class="grid">
+        <div class="campo"><label>Nombre del responsable</label><input type="text" name="cxp_nombre"></div>
+        <div class="campo"><label>Cargo</label><input type="text" name="cxp_cargo"></div>
+        <div class="campo"><label>Teléfono</label><input type="tel" name="cxp_telefono"></div>
+        <div class="campo"><label>Extensión</label><input type="text" name="cxp_extension"></div>
+        <div class="campo"><label>Correo electrónico</label><input type="email" name="cxp_correo"></div>
+        <div class="campo"><label>Correo alternativo</label><input type="email" name="cxp_correo_alterno"></div>
+        <div class="campo full"><label>Dirección para envío de facturas</label><input type="text" name="cxp_direccion_facturas"></div>
+        <div class="campo"><label>Días de revisión de facturas</label><input type="text" name="cxp_dias_revision"></div>
+        <div class="campo"><label>Días de pago</label><input type="text" name="cxp_dias_pago"></div>
+      </div>
+      <label class="subtitulo">Método de recepción de facturas</label>
+      <div class="opciones">
+        <label><input type="radio" name="metodo_recepcion_facturas" value="Correo Electrónico"> Correo Electrónico</label>
+        <label><input type="radio" name="metodo_recepcion_facturas" value="Portal Web"> Portal Web</label>
+        <label><input type="radio" name="metodo_recepcion_facturas" value="Físico"> Físico</label>
+      </div>
+    </div>
+  </details>
+
+  <!-- 5. CONDICIONES COMERCIALES -->
+  <details class="seccion">
+    <summary><span class="num">6</span> Condiciones comerciales</summary>
+    <div class="contenido">
+      <label class="subtitulo">Condiciones de pago</label>
+      <div class="opciones">
+        <label><input type="radio" name="condiciones_pago" value="Contado"> Contado</label>
+        <label><input type="radio" name="condiciones_pago" value="15 días"> 15 días</label>
+        <label><input type="radio" name="condiciones_pago" value="30 días"> 30 días</label>
+        <label><input type="radio" name="condiciones_pago" value="45 días"> 45 días</label>
+        <label><input type="radio" name="condiciones_pago" value="60 días"> 60 días</label>
+      </div>
+      <div class="grid">
+        <div class="campo"><label>Límite de crédito solicitado</label><input type="text" name="limite_credito"></div>
+        <div class="campo">
+          <label>Moneda</label>
+          <select name="moneda"><option>MXN</option><option>USD</option><option>EUR</option></select>
+        </div>
+        <div class="campo"><label>Descuento por pronto pago (%)</label><input type="text" name="descuento_pronto_pago"></div>
+        <div class="campo"><label>Penalización por mora (%)</label><input type="text" name="penalizacion_mora"></div>
+      </div>
+      <label class="subtitulo">Tipo de contrato</label>
+      <div class="opciones">
+        <label><input type="radio" name="tipo_contrato" value="Orden de Compra"> Orden de Compra</label>
+        <label><input type="radio" name="tipo_contrato" value="Contrato Marco"> Contrato Marco</label>
+        <label><input type="radio" name="tipo_contrato" value="Contrato de Servicio"> Contrato de Servicio</label>
+        <label><input type="radio" name="tipo_contrato" value="Sin Contrato"> Sin Contrato</label>
+      </div>
+    </div>
+  </details>
+
+  <!-- 6. INFORMACION BANCARIA -->
+  <details class="seccion">
+    <summary><span class="num">7</span> Información bancaria</summary>
+    <div class="contenido">
+      <div class="grid">
+        <div class="campo full"><label>Nombre del banco</label><input type="text" name="banco_nombre"></div>
+        <div class="campo"><label>Sucursal</label><input type="text" name="banco_sucursal"></div>
+        <div class="campo"><label>Plaza / ciudad</label><input type="text" name="banco_plaza"></div>
+        <div class="campo"><label>Número de cuenta</label><input type="text" name="numero_cuenta"></div>
+        <div class="campo"><label>CLABE interbancaria (18 dígitos)</label><input type="text" name="clabe" maxlength="18"></div>
+        <div class="campo full"><label>Nombre del beneficiario (igual al estado de cuenta)</label><input type="text" name="beneficiario"></div>
+        <div class="campo"><label>Número de tarjeta (opcional)</label><input type="text" name="numero_tarjeta"></div>
+        <div class="campo"><label>Tipo de cuenta</label><input type="text" name="tipo_cuenta"></div>
+      </div>
+      <label class="subtitulo">Moneda de la cuenta</label>
+      <div class="opciones">
+        <label><input type="radio" name="moneda_cuenta" value="MXN"> MXN (Pesos)</label>
+        <label><input type="radio" name="moneda_cuenta" value="USD"> USD (Dólares)</label>
+        <label><input type="radio" name="moneda_cuenta" value="EUR"> EUR (Euros)</label>
+      </div>
+      <div class="campo full" style="margin-top:14px;">
+        <label>Adjuntar estado de cuenta bancario (no mayor a 3 meses)</label>
+        <input type="file" name="estado_cuenta">
+      </div>
+      <div class="aviso">⚠ Debe visualizarse: nombre del titular, número de cuenta y CLABE interbancaria.</div>
+    </div>
+  </details>
+
+  <!-- 7. DATOS FISCALES -->
+  <details class="seccion">
+    <summary><span class="num">8</span> Datos fiscales y facturación</summary>
+    <div class="contenido">
+      <div class="grid">
+        <div class="campo full"><label>Nombre / razón social para factura</label><input type="text" name="factura_razon_social"></div>
+        <div class="campo"><label>RFC</label><input type="text" name="factura_rfc"></div>
+        <div class="campo"><label>Uso de CFDI</label><input type="text" name="uso_cfdi"></div>
+        <div class="campo full"><label>Domicilio fiscal (si difiere del general)</label><input type="text" name="factura_domicilio"></div>
+        <div class="campo"><label>Correo para envío de facturas (XML/PDF)</label><input type="email" name="correo_facturas"></div>
+        <div class="campo"><label>Correo alternativo facturas</label><input type="email" name="correo_facturas_alterno"></div>
+      </div>
+      <label class="subtitulo">Forma de pago preferida</label>
+      <div class="opciones">
+        <label><input type="radio" name="forma_pago_preferida" value="Transferencia Electrónica"> Transferencia Electrónica</label>
+        <label><input type="radio" name="forma_pago_preferida" value="Cheque"> Cheque</label>
+        <label><input type="radio" name="forma_pago_preferida" value="Efectivo"> Efectivo</label>
+        <label><input type="radio" name="forma_pago_preferida" value="Tarjeta"> Tarjeta</label>
+      </div>
+    </div>
+  </details>
+
+  <!-- 8. REFERENCIAS COMERCIALES -->
+  <details class="seccion">
+    <summary><span class="num">9</span> Referencias comerciales (mínimo 2)</summary>
+    <div class="contenido">
+      <label class="subtitulo">Referencia 1</label>
+      <div class="grid">
+        <div class="campo"><label>Empresa</label><input type="text" name="ref1_empresa"></div>
+        <div class="campo"><label>Contacto</label><input type="text" name="ref1_contacto"></div>
+        <div class="campo"><label>Teléfono</label><input type="tel" name="ref1_telefono"></div>
+        <div class="campo"><label>Correo electrónico</label><input type="email" name="ref1_correo"></div>
+      </div>
+      <label class="subtitulo">Referencia 2</label>
+      <div class="grid">
+        <div class="campo"><label>Empresa</label><input type="text" name="ref2_empresa"></div>
+        <div class="campo"><label>Contacto</label><input type="text" name="ref2_contacto"></div>
+        <div class="campo"><label>Teléfono</label><input type="tel" name="ref2_telefono"></div>
+        <div class="campo"><label>Correo electrónico</label><input type="email" name="ref2_correo"></div>
+      </div>
+    </div>
+  </details>
+
+  <!-- 9. DOCUMENTACION REQUERIDA -->
+  <details class="seccion">
+    <summary><span class="num">10</span> Documentación requerida</summary>
+    <div class="contenido">
+      <p style="font-size:13px; color:var(--acero-claro); margin:10px 0;">Marca los documentos que vas a adjuntar y súbelos aquí (puedes seleccionar varios archivos).</p>
+      <div class="opciones">
+        <label><input type="checkbox" name="doc_constancia_fiscal" value="1"> Constancia de Situación Fiscal</label>
+        <label><input type="checkbox" name="doc_acta_constitutiva" value="1"> Acta Constitutiva / Poder Notarial</label>
+        <label><input type="checkbox" name="doc_identificacion" value="1"> Identificación Oficial Rep. Legal</label>
+        <label><input type="checkbox" name="doc_estado_cuenta" value="1"> Estado de Cuenta Bancario</label>
+        <label><input type="checkbox" name="doc_comprobante_domicilio" value="1"> Comprobante de Domicilio Fiscal</label>
+        <label><input type="checkbox" name="doc_imss" value="1"> Alta en IMSS / INFONAVIT</label>
+        <label><input type="checkbox" name="doc_opinion_sat" value="1"> Opinión de Cumplimiento SAT (32-D)</label>
+        <label><input type="checkbox" name="doc_certificaciones" value="1"> Certificaciones aplicables</label>
+      </div>
+      <div class="campo full" style="margin-top:14px;">
+        <label>Subir documentos (puedes seleccionar varios)</label>
+        <input type="file" name="documentos[]" multiple>
+      </div>
+    </div>
+  </details>
+
+  <!-- 10. OBSERVACIONES -->
+  <details class="seccion">
+    <summary><span class="num">11</span> Observaciones / comentarios adicionales</summary>
+    <div class="contenido">
+      <div class="campo full" style="margin-top:14px;">
+        <textarea name="observaciones" rows="4"></textarea>
+      </div>
+    </div>
+  </details>
+
+  <!-- 11. AUTORIZACION -->
+  <details class="seccion" open>
+    <summary><span class="num">12</span> Autorización</summary>
+    <div class="contenido">
+      <div class="grid">
+        <div class="campo full"><label>Nombre de quien solicita el registro</label><input type="text" name="autoriza_nombre" required></div>
+      </div>
+      <div class="opciones" style="margin-top:14px;">
+        <label><input type="checkbox" name="acepta_veracidad" value="1" required> Declaro que la información proporcionada es verídica y autorizo su verificación.</label>
+      </div>
+    </div>
+  </details>
+
+  <div class="barra-envio">
+    <button type="submit">Guardar registro</button>
+  </div>
+
+</form>
+
+</main>
+
+<script>
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('ok')) document.getElementById('mensaje-ok').style.display = 'block';
+  else if (params.get('error')) document.getElementById('mensaje-error').style.display = 'block';
+</script>
+
+</body>
+</html>
